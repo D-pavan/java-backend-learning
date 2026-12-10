@@ -1,0 +1,32 @@
+# Build
+target/
+*.class
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+setenv.sh
+cookies.txt
+
+# Logs
+logs/
+*.log
+
+# IDE
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.classpath
+.project
+.settings/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Packaged apps
+*.war

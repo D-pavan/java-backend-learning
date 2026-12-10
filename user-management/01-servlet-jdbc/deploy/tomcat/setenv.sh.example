@@ -1,0 +1,15 @@
+#!/bin/sh
+# Copy to $CATALINA_BASE/bin/setenv.sh and chmod 600 it (it holds passwords).
+
+export APP_PROFILE=prod
+export LOG_DIR="$CATALINA_BASE/logs/users-management"
+
+# Prod passwords: at least 12 characters, a letter and a digit
+export ADMIN_EMAIL=admin@example.com
+export ADMIN_PASSWORD=CHANGE_ME_to_a_long_random_value_1
+
+export DB_URL="jdbc:mysql://localhost:3306/usermanagement?createDatabaseIfNotExist=true"
+export DB_USERNAME=usermanagement
+export DB_PASSWORD=CHANGE_ME
+
+export CATALINA_OPTS="$CATALINA_OPTS -Xms256m -Xmx512m"

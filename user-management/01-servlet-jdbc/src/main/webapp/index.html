@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>UserHub</title>
+    <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="assets/css/app.css">
+    <script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+    <span class="blob blob-1"></span><span class="blob blob-2"></span><span class="blob blob-3"></span>
+</div>
+
+<header class="topbar">
+    <div class="brand">
+        <span class="brand-logo">U</span>
+        <span class="brand-name">UserHub</span>
+    </div>
+    <div id="session" class="session" hidden>
+        <span id="session-avatar" class="avatar avatar-sm"></span>
+        <span id="session-name" class="session-name"></span>
+        <button id="logout-btn" class="btn btn-ghost" type="button">Log out</button>
+    </div>
+</header>
+
+<main>
+    <section id="loading-view" class="center">
+        <div class="spinner" role="status" aria-label="Loading"></div>
+    </section>
+
+    <section id="auth-view" class="center" hidden>
+        <div class="card auth-card">
+            <h1 class="title">Welcome <span class="wave">👋</span></h1>
+            <p class="subtitle">Sign in, or create an account to get started.</p>
+
+            <div class="tabs" role="tablist">
+                <button class="tab active" type="button" role="tab" data-tab="login">Sign in</button>
+                <button class="tab" type="button" role="tab" data-tab="register">Create account</button>
+                <span class="tab-indicator"></span>
+            </div>
+
+            <form id="login-form" class="form" novalidate>
+                <label class="field"><span>Email</span>
+                    <input name="email" type="email" autocomplete="username" placeholder="you@example.com" required>
+                </label>
+                <label class="field"><span>Password</span>
+                    <input name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+                </label>
+                <button class="btn btn-primary" type="submit">Sign in</button>
+            </form>
+
+            <form id="register-form" class="form" novalidate hidden>
+                <label class="field"><span>Name</span>
+                    <input name="name" type="text" autocomplete="name" placeholder="Ann Lee" maxlength="100" required>
+                </label>
+                <label class="field"><span>Email</span>
+                    <input name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                </label>
+                <label class="field"><span>Password</span>
+                    <input name="password" type="password" autocomplete="new-password" placeholder="Letters and digits" required>
+                    <small class="hint">At least 8 characters (12 in prod), with a letter and a digit.</small>
+                </label>
+                <button class="btn btn-primary" type="submit">Create account</button>
+            </form>
+
+            <ul id="auth-errors" class="form-errors" hidden></ul>
+        </div>
+    </section>
+
+    <section id="home-view" hidden>
+        <div class="card profile-card">
+            <div class="avatar-wrap">
+                <div id="profile-avatar" class="avatar avatar-lg"></div>
+                <button id="photo-btn" class="avatar-edit" type="button" title="Change photo" aria-label="Change photo">📷</button>
+            </div>
+            <div class="profile-main">
+                <h1 id="profile-name" class="title"></h1>
+                <p id="profile-email" class="subtitle"></p>
+                <div id="profile-badges" class="badges"></div>
+                <div class="actions">
+                    <button id="edit-profile-btn" class="btn btn-soft" type="button">✏️ Edit profile</button>
+                    <button id="change-password-btn" class="btn btn-soft" type="button">🔑 Change password</button>
+                    <button id="remove-photo-btn" class="btn btn-soft" type="button" hidden>🗑️ Remove photo</button>
+                </div>
+            </div>
+            <dl class="profile-facts">
+                <div><dt>User ID</dt><dd id="profile-id"></dd></div>
+                <div><dt>Member since</dt><dd id="profile-created"></dd></div>
+                <div><dt>Last updated</dt><dd id="profile-updated"></dd></div>
+            </dl>
+        </div>
+
+        <section id="admin-panel" hidden>
+            <div class="section-head">
+                <h2>All users <span id="users-count" class="count"></span></h2>
+                <button id="new-user-btn" class="btn btn-primary btn-sm" type="button">＋ New user</button>
+            </div>
+            <div class="card toolbar">
+                <input id="search" class="input" type="search" placeholder="🔍  Search by name or email" aria-label="Search users">
+                <select id="filter-role" class="input" aria-label="Filter by role">
+                    <option value="">All roles</option>
+                    <option value="ADMIN">Admins</option>
+                    <option value="USER">Users</option>
+                </select>
+                <select id="filter-active" class="input" aria-label="Filter by status">
+                    <option value="">Any status</option>
+                    <option value="true">Active</option>
+                    <option value="false">Inactive</option>
+                </select>
+                <button id="refresh-btn" class="btn btn-ghost" type="button" title="Reload from the server">↻ Refresh</button>
+            </div>
+            <div id="users-grid" class="users-grid"></div>
+            <p id="users-empty" class="note" hidden>No users match your search.</p>
+        </section>
+
+        <p id="users-note" class="note" hidden>🔒 Only admins can see and manage other users.</p>
+    </section>
+</main>
+
+<input id="photo-input" type="file" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+
+<dialog id="user-dialog" class="dialog">
+    <div class="dialog-body">
+        <button class="dialog-x" type="button" data-close aria-label="Close">×</button>
+        <div class="details-head">
+            <div id="details-avatar" class="avatar avatar-lg"></div>
+            <div>
+                <h2 id="details-name" class="title"></h2>
+                <p id="details-email" class="subtitle"></p>
+                <div id="details-badges" class="badges"></div>
+            </div>
+        </div>
+        <dl id="details-facts" class="facts-grid"></dl>
+        <div id="details-actions" class="actions"></div>
+    </div>
+</dialog>
+
+<dialog id="edit-dialog" class="dialog">
+    <form class="dialog-body form" novalidate>
+        <button class="dialog-x" type="button" data-close aria-label="Close">×</button>
+        <h2 class="dialog-title">Edit profile</h2>
+        <label class="field"><span>Name</span><input name="name" type="text" maxlength="100" required></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required></label>
+        <label class="switch" data-field="active">
+            <input name="active" type="checkbox"><span class="switch-track"></span><span>Account active</span>
+        </label>
+        <ul class="form-errors" hidden></ul>
+        <div class="dialog-buttons">
+            <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+            <button class="btn btn-primary" type="submit">Save changes</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="password-dialog" class="dialog">
+    <form class="dialog-body form" novalidate>
+        <button class="dialog-x" type="button" data-close aria-label="Close">×</button>
+        <h2 class="dialog-title">Change password</h2>
+        <label class="field"><span>Current password</span>
+            <input name="currentPassword" type="password" autocomplete="current-password" required></label>
+        <label class="field"><span>New password</span>
+            <input name="newPassword" type="password" autocomplete="new-password" required>
+            <small class="hint">At least 8 characters (12 in prod), with a letter and a digit.</small></label>
+        <label class="field"><span>Repeat new password</span>
+            <input name="repeatPassword" type="password" autocomplete="new-password" required></label>
+        <ul class="form-errors" hidden></ul>
+        <div class="dialog-buttons">
+            <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+            <button class="btn btn-primary" type="submit">Change password</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="create-dialog" class="dialog">
+    <form class="dialog-body form" novalidate>
+        <button class="dialog-x" type="button" data-close aria-label="Close">×</button>
+        <h2 class="dialog-title">New user</h2>
+        <label class="field"><span>Name</span><input name="name" type="text" maxlength="100" required></label>
+        <label class="field"><span>Email</span><input name="email" type="email" required></label>
+        <label class="field"><span>Password</span>
+            <input name="password" type="password" autocomplete="new-password" required>
+            <small class="hint">They can change it after signing in.</small></label>
+        <label class="field"><span>Role</span>
+            <select name="role" class="input">
+                <option value="USER">User</option>
+                <option value="ADMIN">Admin</option>
+            </select></label>
+        <ul class="form-errors" hidden></ul>
+        <div class="dialog-buttons">
+            <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+            <button class="btn btn-primary" type="submit">Create user</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="confirm-dialog" class="dialog dialog-sm">
+    <div class="dialog-body">
+        <div id="confirm-icon" class="confirm-icon">⚠️</div>
+        <h2 id="confirm-title" class="dialog-title"></h2>
+        <p id="confirm-message" class="subtitle"></p>
+        <div class="dialog-buttons">
+            <button id="confirm-cancel" class="btn btn-ghost" type="button">Cancel</button>
+            <button id="confirm-ok" class="btn btn-primary" type="button">Confirm</button>
+        </div>
+    </div>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+</body>
+</html>
