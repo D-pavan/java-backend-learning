@@ -1,0 +1,3 @@
+logging:
+  level:
+    com.userhub: ${LOG_LEVEL:DEBUG}

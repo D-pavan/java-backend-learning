@@ -1,0 +1,13 @@
+server:
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT_MINUTES:15}m
+      cookie:
+        secure: ${SESSION_COOKIE_SECURE:true}
+
+app:
+  auth:
+    self-registration: ${SELF_REGISTRATION_ENABLED:false}
+    password-min-length: ${PASSWORD_MIN_LENGTH:12}
+  admin:
+    required: true      # startup fails if ADMIN_EMAIL / ADMIN_PASSWORD are missing
